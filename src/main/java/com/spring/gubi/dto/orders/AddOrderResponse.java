@@ -6,8 +6,10 @@ import lombok.Getter;
 @Getter
 public class AddOrderResponse {
     Long orderNo;
+    String merchantUid;
 
-    public AddOrderResponse(Order order) {
-        this.orderNo = order.getId();
+    public AddOrderResponse(Long orderNo, String merchantUid) {
+        this.orderNo = orderNo;
+        this.merchantUid = merchantUid;
     }
 }

@@ -58,7 +58,11 @@ spring:
           starttls:
             enable: true
 
-  
+  portone:
+    imp-key: ${IMP_KEY}
+    imp-secret: ${IMP_SECRET}
+    imp-uri-base: ${IMP_URI_BASE}
+    imp-include-sandbox: ${IMP_INCLUDE_SANDBOX}
 
 server:
   port: ${SERVER_PORT:8080}

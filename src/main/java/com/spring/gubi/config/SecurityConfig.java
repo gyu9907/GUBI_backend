@@ -71,6 +71,7 @@ public class SecurityConfig {
                 mvc.pattern(HttpMethod.POST, "/api/user/emailCodeAuthCheck"),
                 mvc.pattern(HttpMethod.POST, "/api/user/emailSend"),
                 mvc.pattern(HttpMethod.PUT, "/api/user/updatePassword"),
+                mvc.pattern(HttpMethod.POST, "/api/portone-webhook"),
                 mvc.pattern("/favicon.ico"),
                 mvc.pattern("/error")
         };

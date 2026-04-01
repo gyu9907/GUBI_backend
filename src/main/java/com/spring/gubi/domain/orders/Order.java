@@ -1,9 +1,9 @@
 package com.spring.gubi.domain.orders;
 
+import com.spring.gubi.domain.payments.Payment;
 import com.spring.gubi.domain.users.Delivery;
 import com.spring.gubi.domain.users.User;
 import com.spring.gubi.dto.orders.UpdateOrderDeliveryDateRequest;
-import com.spring.gubi.dto.orders.UpdateOrderStatusRequest;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -62,8 +62,11 @@ public class Order {
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<OrderDetail> orderDetails;
 
-    public void updateStatus(UpdateOrderStatusRequest request) {
-        this.status = request.getStatus();
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<Payment> Payments;
+
+    public void updateStatus(OrderStatus status) {
+        this.status = status;
     }
 
     public void updateDeliveryDate(UpdateOrderDeliveryDateRequest request) {

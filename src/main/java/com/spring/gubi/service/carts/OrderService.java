@@ -3,14 +3,17 @@ package com.spring.gubi.service.carts;
 import com.spring.gubi.config.error.exception.*;
 import com.spring.gubi.domain.carts.Cart;
 import com.spring.gubi.domain.orders.Order;
+import com.spring.gubi.domain.orders.OrderStatus;
 import com.spring.gubi.domain.product.Option;
 import com.spring.gubi.domain.users.Delivery;
 import com.spring.gubi.domain.users.User;
+import com.spring.gubi.dto.payments.PaymentResultDTO;
 import com.spring.gubi.dto.orders.*;
 import com.spring.gubi.repository.carts.CartRepository;
 import com.spring.gubi.repository.carts.OrderRepository;
 import com.spring.gubi.repository.users.DeliveryRepository;
 import com.spring.gubi.repository.users.UserRepository;
+import com.spring.gubi.util.AES256;
 import com.spring.gubi.util.Pagination;
 import com.spring.gubi.util.PagingUtil;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +31,9 @@ public class OrderService {
     private final UserRepository userRepository;
     private final CartRepository cartRepository;
     private final DeliveryRepository deliveryRepository;
+    private final PaymentService paymentService;
+
+    private final AES256 aes256;
 
     @Transactional(readOnly = true)
     public GetOrderResponse getOrdersByUser_Userid(String userId, GetOrderRequest request) {
@@ -68,15 +74,23 @@ public class OrderService {
         Order order = orderRepository.save(request.toEntity(user, delivery, carts));
 
         // 주문 완료 후 장바구니에서 삭제
-        cartRepository.deleteAll(carts);
+        //cartRepository.deleteAll(carts);
 
-        return new AddOrderResponse(order);
+        // 결제 조회 후 포트원 API 전용 주문 번호 생성
+
+        int attempt = paymentService.getPaymentAttempt(order.getId()) + 1;
+
+        String merchantUid = "order_" + order.getId() + "_" + attempt;
+
+        paymentService.savePayment(order, merchantUid, order.getTotalPrice() - order.getUsePoint(), attempt);
+
+        return new AddOrderResponse(order.getId(), merchantUid);
     }
 
     @Transactional
     public void updateOrderStatus(String userId, Long id, UpdateOrderStatusRequest request) {
         Order order = orderRepository.findByIdAndUser_Userid(id, userId).orElseThrow(OrderNotFoundException::new);
-        order.updateStatus(request);
+        order.updateStatus(request.getStatus());
     }
 
     @Transactional
@@ -93,6 +107,34 @@ public class OrderService {
 
     public GetUserDetailForOrderResponse getUserDetailForOrder(String userId) {
         User user = userRepository.findByUserid(userId).orElseThrow(UserNotFondException::new);
-        return new GetUserDetailForOrderResponse(user);
+        try {
+            return GetUserDetailForOrderResponse.builder()
+                    .name(user.getName())
+                    .email(aes256.decrypt(user.getEmail()))
+                    .tel(aes256.decrypt(user.getTel()))
+                    .point(user.getPoint())
+                    .build();
+        } catch (Exception e) {
+            throw new RuntimeException(e); // TODO: 주문 조회 시 이메일, 전화번호 AES decrypt 비즈니스 오류 처리
+        }
+    }
+
+    @Transactional
+    public void updateOrderStatus(PaymentResultDTO paymentResultDTO) {
+        switch (paymentResultDTO.getPaymentStatus()) {
+            case PAID -> {
+                Order order = orderRepository.findById(paymentResultDTO.getOrderNo()).orElseThrow(OrderNotFoundException::new);
+                order.updateStatus(OrderStatus.PREPARING);
+
+                // TODO: 장바구니에서 주문한 목록 삭제
+            }
+            case CANCELLED -> {
+                Order order = orderRepository.findById(paymentResultDTO.getOrderNo()).orElseThrow(OrderNotFoundException::new);
+                order.updateStatus(OrderStatus.CANCELLED);
+            }
+            case FAILED -> {
+                orderRepository.deleteById(paymentResultDTO.getOrderNo()); // 주문을 삭제 (장바구니에 남아 있음)
+            }
+        }
     }
 }

@@ -7,7 +7,7 @@ import lombok.*;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
-import java.util.TimeZone;
+import java.time.ZoneId;
 
 @Entity
 @Table(name = "payments")
@@ -63,15 +63,25 @@ public class Payment {
     @Column(name = "cancel_reason")
     private String cancelReason; // 취소사유
 
+    // 결제 진행 완료시 웹훅 정보로 업데이트
     public void processPayment(PaymentAnnotationDTO paymentDTO) {
         this.impUid = paymentDTO.getImpUid();
         this.status = paymentDTO.getStatus();
-        this.paidAt = LocalDateTime.ofInstant(Instant.ofEpochMilli(paymentDTO.getPaidAt()),
-                        TimeZone.getDefault().toZoneId());
-        this.failedAt = LocalDateTime.ofInstant(Instant.ofEpochMilli(paymentDTO.getFailedAt()),
-                TimeZone.getDefault().toZoneId());
-        this.cancelledAt = LocalDateTime.ofInstant(Instant.ofEpochMilli(paymentDTO.getCancelledAt()),
-                TimeZone.getDefault().toZoneId());
+        if(paymentDTO.getPaidAt() != 0) {
+            this.paidAt = Instant.ofEpochSecond(paymentDTO.getPaidAt())
+                    .atZone(ZoneId.of("Asia/Seoul"))
+                    .toLocalDateTime();
+        }
+        if(paymentDTO.getFailedAt() != 0) {
+            this.failedAt = Instant.ofEpochSecond(paymentDTO.getFailedAt())
+                    .atZone(ZoneId.of("Asia/Seoul"))
+                    .toLocalDateTime();
+        }
+        if(paymentDTO.getCancelledAt() != 0) {
+            this.cancelledAt = Instant.ofEpochSecond(paymentDTO.getCancelledAt())
+                    .atZone(ZoneId.of("Asia/Seoul"))
+                    .toLocalDateTime();
+        }
         this.failReason = paymentDTO.getFailReason();
         this.cancelReason = paymentDTO.getCancelReason();
     }
