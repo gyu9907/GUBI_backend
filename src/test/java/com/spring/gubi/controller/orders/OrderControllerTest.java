@@ -160,7 +160,7 @@ public class OrderControllerTest {
         AddOrderRequest request = AddOrderRequest.builder()
                 .deliveryNo(delivery.getId())
                 .usePoint(10)
-                .status(OrderStatus.ORDER_COMPLETED)
+                .status(OrderStatus.PREPARING)
                 .cartNoList(cartNoList)
                 .build();
 
@@ -187,7 +187,7 @@ public class OrderControllerTest {
         AddOrderRequest request = AddOrderRequest.builder()
                 .deliveryNo(delivery.getId())
                 .usePoint(10)
-                .status(OrderStatus.ORDER_COMPLETED)
+                .status(OrderStatus.PREPARING)
                 .cartNoList(cartNoList)
                 .build();
 
@@ -214,7 +214,7 @@ public class OrderControllerTest {
         AddOrderRequest request = AddOrderRequest.builder()
                 .deliveryNo(delivery.getId())
                 .usePoint(999999999)
-                .status(OrderStatus.ORDER_COMPLETED)
+                .status(OrderStatus.PREPARING)
                 .cartNoList(cartNoList)
                 .build();
 
@@ -241,7 +241,7 @@ public class OrderControllerTest {
         AddOrderRequest request = AddOrderRequest.builder()
                 .deliveryNo(notExistId)
                 .usePoint(10)
-                .status(OrderStatus.ORDER_COMPLETED)
+                .status(OrderStatus.PREPARING)
                 .cartNoList(cartNoList)
                 .build();
 
@@ -269,7 +269,7 @@ public class OrderControllerTest {
         AddOrderRequest request = AddOrderRequest.builder()
                 .deliveryNo(delivery.getId())
                 .usePoint(10)
-                .status(OrderStatus.ORDER_COMPLETED)
+                .status(OrderStatus.PREPARING)
                 .cartNoList(cartNoList)
                 .build();
 
@@ -309,7 +309,7 @@ public class OrderControllerTest {
         AddOrderRequest addRequest = AddOrderRequest.builder()
                 .deliveryNo(delivery.getId())
                 .usePoint(10)
-                .status(OrderStatus.ORDER_COMPLETED)
+                .status(OrderStatus.PREPARING)
                 .cartNoList(cartNoList)
                 .build();
 
@@ -346,7 +346,7 @@ public class OrderControllerTest {
         AddOrderRequest addRequest = AddOrderRequest.builder()
                 .deliveryNo(delivery.getId())
                 .usePoint(10)
-                .status(OrderStatus.ORDER_COMPLETED)
+                .status(OrderStatus.PREPARING)
                 .cartNoList(cartNoList)
                 .build();
 
@@ -413,7 +413,7 @@ public class OrderControllerTest {
         AddOrderRequest addRequest = AddOrderRequest.builder()
                 .deliveryNo(delivery.getId())
                 .usePoint(10)
-                .status(OrderStatus.ORDER_COMPLETED)
+                .status(OrderStatus.PREPARING)
                 .cartNoList(cartNoList)
                 .build();
 
@@ -477,7 +477,7 @@ public class OrderControllerTest {
         AddOrderRequest addRequest = AddOrderRequest.builder()
                 .deliveryNo(delivery.getId())
                 .usePoint(10)
-                .status(OrderStatus.ORDER_COMPLETED)
+                .status(OrderStatus.PREPARING)
                 .cartNoList(cartNoList)
                 .build();
 
