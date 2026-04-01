@@ -9,7 +9,7 @@ import com.spring.gubi.domain.product.Option;
 import com.spring.gubi.domain.users.*;
 import com.spring.gubi.dto.orders.AddOrderRequest;
 import com.spring.gubi.dto.orders.UpdateOrderStatusRequest;
-import com.spring.gubi.dto.users.LoginUserRequest;
+import com.spring.gubi.dto.users.RegisterRequest;
 import com.spring.gubi.repository.carts.CartRepository;
 import com.spring.gubi.repository.products.OptionRepository;
 import com.spring.gubi.repository.users.UserRepository;
@@ -74,34 +74,29 @@ public class OrderControllerTest {
 
     @BeforeEach
     void setUp() throws Exception {
-//        Address address = new Address("1234", "Street 2", "City 1");
-//
-//        User user = User.builder()
-//                .userid("testOrder")
-//                .password("qwer1234$")
-//                .name("테스트")
-//                .email("testOrder@test.com")
-//                .role(UserRole.USER)
-//                .status(UserStatus.ACTIVE)
-//                .point(100)
-//                .address(address)
-//                .build();
 
-        this.user = userRepository.findById(2L).orElseThrow();
-
-        LoginUserRequest loginUserRequest = new LoginUserRequest();
-        loginUserRequest.setUserid(user.getUserid());
-        loginUserRequest.setPassword("qwer1234$");
+        RegisterRequest registerRequest = RegisterRequest.builder()
+                .userid("hong123")
+                .password("password123!")
+                .name("홍길동")
+                .birth("19990521")
+                .email("hong@example.com")
+                .tel("01012345678")
+                .zipcode("06236")
+                .address("서울특별시 강남구 테헤란로")
+                .detailAddress("101동 1001호")
+                .build();
 
         ObjectMapper objectMapper = new ObjectMapper();
-        String json = objectMapper.writeValueAsString(loginUserRequest);
+        String json = objectMapper.writeValueAsString(registerRequest);
 
-        MvcResult result = mockMvc.perform(post("/api/user/login")
+        MvcResult result = mockMvc.perform(post("/api/user/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.message").value("로그인 성공"))
                 .andReturn();
+
+        this.user = userRepository.findByUserid("hong123").orElseThrow();
 
         String response = result.getResponse().getContentAsString();
         String accessToken = JsonPath.read(response, "$.accessToken");
@@ -110,6 +105,7 @@ public class OrderControllerTest {
         accessTokenCookie = new MockCookie("accessToken", accessToken);
         accessTokenCookie.setHttpOnly(true);
 
+        user.addPoint(1000);
         this.user = userRepository.save(user);
 
         this.delivery = Delivery.builder()

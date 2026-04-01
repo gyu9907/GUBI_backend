@@ -8,6 +8,7 @@ import com.spring.gubi.domain.users.User;
 import com.spring.gubi.dto.carts.AddCartRequest;
 import com.spring.gubi.dto.carts.UpdateCartCntRequest;
 import com.spring.gubi.dto.users.LoginUserRequest;
+import com.spring.gubi.dto.users.RegisterRequest;
 import com.spring.gubi.repository.carts.CartRepository;
 import com.spring.gubi.repository.products.OptionRepository;
 import com.spring.gubi.repository.users.UserRepository;
@@ -58,21 +59,28 @@ public class CartControllerTest {
     @BeforeEach
     void setUp() throws Exception {
 
-        this.user = userRepository.findById(2L).orElseThrow();
-
-        LoginUserRequest loginUserRequest = new LoginUserRequest();
-        loginUserRequest.setUserid(user.getUserid());
-        loginUserRequest.setPassword("qwer1234$");
+        RegisterRequest registerRequest = RegisterRequest.builder()
+                .userid("hong123")
+                .password("password123!")
+                .name("홍길동")
+                .birth("19990521")
+                .email("hong@example.com")
+                .tel("01012345678")
+                .zipcode("06236")
+                .address("서울특별시 강남구 테헤란로")
+                .detailAddress("101동 1001호")
+                .build();
 
         ObjectMapper objectMapper = new ObjectMapper();
-        String json = objectMapper.writeValueAsString(loginUserRequest);
+        String json = objectMapper.writeValueAsString(registerRequest);
 
-        MvcResult result = mockMvc.perform(post("/api/user/login")
+        MvcResult result = mockMvc.perform(post("/api/user/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.message").value("로그인 성공"))
                 .andReturn();
+
+        this.user = userRepository.findByUserid("hong123").orElseThrow();
 
         String response = result.getResponse().getContentAsString();
         String accessToken = JsonPath.read(response, "$.accessToken");

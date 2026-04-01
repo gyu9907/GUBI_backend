@@ -107,6 +107,11 @@ public class User {
 			log.info("{}번 회원 포인트 차감 결과: {}", this.id, this.point);
 		}
     }
+
+	public void addPoint(Integer rewardPoint) {
+		point += rewardPoint;
+		log.info("{}번 회원 포인트 보상 결과: {}", this.id, this.point);
+	}
     
     
 
