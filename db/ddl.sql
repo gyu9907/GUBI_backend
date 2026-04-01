@@ -17,13 +17,13 @@ CREATE TABLE users (
     user_no BIGINT PRIMARY KEY DEFAULT nextval('user_seq'),  -- 기본키, 시퀀스 사용
 
     userid VARCHAR(20) NOT NULL UNIQUE,        -- 아이디 (중복 X)
-    password VARCHAR(255) NOT NULL,            -- 비밀번호
+    password VARCHAR(255) NOT NULL,            -- 비밀번호 (AES256 암호화)
     name VARCHAR(255) NOT NULL,                -- 이름
 
     birthday DATE,                             -- 생년월일
 
-    tel VARCHAR(20),                           -- 전화번호
-    email VARCHAR(255) NOT NULL UNIQUE,        -- 이메일 (중복 X)
+    tel VARCHAR(255),                          -- 전화번호 (AES256 암호화)
+    email VARCHAR(255) NOT NULL UNIQUE,        -- 이메일 (AES256 암호화, 중복 X)
 
     -- [주소] : Address 클래스의 @Embeddable 구성
     zipcode VARCHAR(20),                       -- 우편번호
@@ -34,6 +34,7 @@ CREATE TABLE users (
 
     registerday TIMESTAMP DEFAULT CURRENT_TIMESTAMP,        -- 가입일자
     passwdupdateday TIMESTAMP DEFAULT CURRENT_TIMESTAMP,    -- 비밀번호 변경일자
+    lastloginat TIMESTAMP,                                  -- 마지막 로그인일자
 
     status VARCHAR(20),                        -- 회원 상태 (ENUM: ACTIVE, IDLE, DELETED)
     role VARCHAR(20)                           -- 권한 (ENUM: USER, ADMIN)
@@ -119,7 +120,6 @@ CREATE TABLE products (
     price INTEGER NOT NULL,                   -- 가격
     thumbnail_img VARCHAR(255) NOT NULL,      -- 상품 미리보기 이미지
     registerday TIMESTAMP NOT NULL ,          -- 등록일자
-    cnt     INTEGER NOT NULL ,                -- 재고
     delivery_price INTEGER NOT NULL ,         -- 배송비
     detail_html VARCHAR(255) NOT NULL,        -- 상품설명 html 경로
     point_pct NUMERIC(3, 2) NOT NULL,         -- 포인트 적립비율 1~5%
@@ -174,6 +174,7 @@ CREATE TABLE options (
     fk_productno BIGINT NOT NULL ,      -- 상품 번호(FK)
     name VARCHAR(255) NOT NULL ,        -- 옵션명
     color VARCHAR(255) NOT NULL ,       -- 색상명
+    cnt INTEGER NOT NULL,               -- 재고
     img VARCHAR(255) NOT NULL           -- 옵션 이미지
 );
 
@@ -328,3 +329,37 @@ ALTER TABLE reviews
 /* REVIEWS 테이블 생성 끝 */
 
 --------------------------------------------------------------------------------
+
+/* PAYMENT 테이블 생성 시작 */
+
+CREATE SEQUENCE payment_seq START 1 INCREMENT 1;
+
+-- 결제 테이블 생성
+CREATE TABLE payments (
+    paymentno BIGINT PRIMARY KEY DEFAULT nextval('payment_seq'), -- 결제 번호 (시퀀스)
+    fk_orderno BIGINT NOT NULL,                     -- 주문 번호 (FK)
+
+    imp_uid VARCHAR(255) UNIQUE,                    -- 포트원 거래고유번호
+    merchant_uid VARCHAR(255) NOT NULL UNIQUE,      -- 고객사 주문번호 ('order_{orderno}_{attempt}')
+
+    amount BIGINT NOT NULL,                         -- 결제금액
+    attempt INTEGER NOT NULL CHECK (attempt > 0),   -- 결제시도 횟수
+    status VARCHAR(20) NOT NULL,                    -- 결제상태 (ENUM: READY, PAID, CANCELLED, FAILED)
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, -- 생성시각
+    paid_at TIMESTAMP,                              -- 결제시각
+    failed_at TIMESTAMP,                            -- 실패시각
+    cancelled_at TIMESTAMP,                         -- 취소시각
+
+    fail_reason VARCHAR(255),                       -- 실패사유
+    cancel_reason VARCHAR(255),                     -- 취소사유
+
+    CONSTRAINT fk_orderno
+        FOREIGN KEY (fk_orderno)
+        REFERENCES orders(orderno)
+        ON DELETE CASCADE
+);
+
+CREATE INDEX idx_payment_orderno ON payments(fk_orderno);
+
+/* PAYMENT 테이블 생성 끝 */
