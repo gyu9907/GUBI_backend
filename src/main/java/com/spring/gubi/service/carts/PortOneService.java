@@ -35,12 +35,13 @@ public class PortOneService {
                 .retrieve()
                 .toEntity(new ParameterizedTypeReference<PortOneApiResponse<AuthAnnotationDTO>>() {});
 
-        if (result.getBody() != null && result.getBody().getResponse() != null) {
-            log.info("PortOne accessToken: {}", result.getBody().getResponse().getAccessToken());
-            return result.getBody().getResponse().getAccessToken();
+        if (result.getBody() == null || result.getBody().getResponse() == null) {
+            // TODO: 에러 예외 처리할 것
+            return null;
         }
-        // TODO: 에러 예외 처리할 것
-        return null;
+
+        log.info("PortOne accessToken: {}", result.getBody().getResponse().getAccessToken());
+        return result.getBody().getResponse().getAccessToken();
     }
 
     public PaymentAnnotationDTO getPayment(String accessToken, String impUid) {
@@ -55,11 +56,13 @@ public class PortOneService {
                 .header("Authorization", "Bearer " + accessToken)
                 .retrieve()
                 .toEntity(new ParameterizedTypeReference<PortOneApiResponse<PaymentAnnotationDTO>>() {});
-        if (result.getBody() != null && result.getBody().getResponse() != null) {
-            log.info("PortOne payment: {}", result.getBody().getResponse());
-            return result.getBody().getResponse();
+
+        if (result.getBody() == null || result.getBody().getResponse() == null) {
+            // TODO: 에러 예외 처리할 것
+            return null;
         }
-        // TODO: 에러 예외 처리할 것
-        return null;
+
+        log.info("PortOne payment: {}", result.getBody().getResponse());
+        return result.getBody().getResponse();
     }
 }

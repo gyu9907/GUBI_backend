@@ -52,4 +52,14 @@ public class PaymentService {
                 .orderNo(payment.getOrder().getId())
                 .build();
     }
+
+    public boolean isPaymentProcessed(PaymentAnnotationDTO paymentDTO) {
+
+        Payment payment = paymentRepository.findByMerchantUid(paymentDTO.getMerchantUid())
+                .orElseThrow(); // TODO: 결제가 존재하지 않는 경우 비즈니스 오류 처리
+
+        // impUid와 status가 같은 경우 이미 처리된 웹훅이므로 true
+        return payment.getImpUid().equals(paymentDTO.getImpUid())
+                && payment.getStatus().equals(paymentDTO.getStatus());
+    }
 }

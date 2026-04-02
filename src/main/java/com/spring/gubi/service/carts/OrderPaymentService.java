@@ -19,6 +19,11 @@ public class OrderPaymentService {
     @Transactional
     public void completePaymentAndOrder(PaymentAnnotationDTO payment) {
 
+        // 이미 처리된 웹훅인지 확인 (멱등성 체크)
+        if(paymentService.isPaymentProcessed(payment)) {
+            return;
+        }
+
         // 결제 금액이 일치하는지 확인, 결제한 정보로 수정
         PaymentResultDTO result = paymentService.processPayment(payment);
 

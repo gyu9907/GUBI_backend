@@ -12,8 +12,8 @@ import java.util.List;
 @Getter
 @Setter
 public class GetOrderRequest {
-    private List<OrderStatus> statuses = List.of(OrderStatus.CREATED
-            , OrderStatus.PREPARING, OrderStatus.SHIPPING, OrderStatus.DELIVERED, OrderStatus.CONFIRMED
+    private List<OrderStatus> statuses = List.of(OrderStatus.PREPARING
+            , OrderStatus.SHIPPING, OrderStatus.DELIVERED, OrderStatus.CONFIRMED
             , OrderStatus.CANCELLED, OrderStatus.REFUND_REQUESTED, OrderStatus.REFUNDED);
     private int page = 1;
     private int size = 10;

@@ -20,6 +20,8 @@ import com.spring.gubi.util.Pagination;
 import com.spring.gubi.util.PagingUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -75,9 +77,6 @@ public class OrderService {
         user.usePoint(request.getUsePoint());
 
         Order order = orderRepository.save(request.toEntity(user, delivery, carts));
-
-        // 주문 완료 후 장바구니에서 삭제
-        //cartRepository.deleteAll(carts);
 
         // 결제 조회 후 포트원 API 전용 주문 번호 생성
 
