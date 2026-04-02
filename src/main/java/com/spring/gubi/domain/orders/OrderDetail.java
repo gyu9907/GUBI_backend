@@ -30,4 +30,7 @@ public class OrderDetail {
 
     @Column(name = "price", nullable = false)
     private Integer price; // 단가
+
+    @Column(name = "origin_cartno", nullable = false)
+    private Long originCartNo; // 원본 장바구니 번호 (장바구니를 삭제해야 하므로 FK 아님)
 }

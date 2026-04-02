@@ -3,10 +3,12 @@ package com.spring.gubi.service.carts;
 import com.spring.gubi.config.error.exception.*;
 import com.spring.gubi.domain.carts.Cart;
 import com.spring.gubi.domain.orders.Order;
+import com.spring.gubi.domain.orders.OrderDetail;
 import com.spring.gubi.domain.orders.OrderStatus;
 import com.spring.gubi.domain.product.Option;
 import com.spring.gubi.domain.users.Delivery;
 import com.spring.gubi.domain.users.User;
+import com.spring.gubi.dto.carts.CartReferenceDTO;
 import com.spring.gubi.dto.payments.PaymentResultDTO;
 import com.spring.gubi.dto.orders.*;
 import com.spring.gubi.repository.carts.CartRepository;
@@ -21,6 +23,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -120,21 +123,34 @@ public class OrderService {
     }
 
     @Transactional
-    public void updateOrderStatus(PaymentResultDTO paymentResultDTO) {
+    public List<CartReferenceDTO> updateOrderStatus(PaymentResultDTO paymentResultDTO) {
+
+        List<CartReferenceDTO> cartRefs = new ArrayList<>();
+
         switch (paymentResultDTO.getPaymentStatus()) {
             case PAID -> {
                 Order order = orderRepository.findById(paymentResultDTO.getOrderNo()).orElseThrow(OrderNotFoundException::new);
                 order.updateStatus(OrderStatus.PREPARING);
 
-                // TODO: 장바구니에서 주문한 목록 삭제
+                // 장바구니에서 삭제하기 위해 장바구니 번호를 리스트에 저장
+                List<OrderDetail> orderDetails = order.getOrderDetails();
+                for (OrderDetail orderDetail : orderDetails) {
+                    cartRefs.add(
+                            CartReferenceDTO.builder()
+                            .cartNo(orderDetail.getOriginCartNo())
+                            .build()
+                    );
+                }
             }
             case CANCELLED -> {
                 Order order = orderRepository.findById(paymentResultDTO.getOrderNo()).orElseThrow(OrderNotFoundException::new);
-                order.updateStatus(OrderStatus.CANCELLED);
+                order.updateStatus(OrderStatus.CANCELLED); // 주문을 취소 처리 (장바구니는 그대로 남아 있음)
             }
             case FAILED -> {
-                orderRepository.deleteById(paymentResultDTO.getOrderNo()); // 주문을 삭제 (장바구니에 남아 있음)
+                orderRepository.deleteById(paymentResultDTO.getOrderNo()); // 주문을 삭제 (장바구니는 그대로 남아 있음)
             }
         }
+
+        return cartRefs;
     }
 }

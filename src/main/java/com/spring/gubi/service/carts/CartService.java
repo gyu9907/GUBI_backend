@@ -9,6 +9,7 @@ import com.spring.gubi.domain.carts.Cart;
 import com.spring.gubi.domain.product.Option;
 import com.spring.gubi.domain.users.User;
 import com.spring.gubi.dto.carts.*;
+import com.spring.gubi.dto.payments.PaymentResultDTO;
 import com.spring.gubi.repository.carts.CartRepository;
 import com.spring.gubi.repository.products.OptionRepository;
 import com.spring.gubi.repository.users.UserRepository;
@@ -17,6 +18,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -81,5 +84,24 @@ public class CartService {
     public GetCartForOrderResponse getCartsByIdIn(String userId, GetCartForOrderRequest request) {
         List<Cart> carts = cartRepository.findByIdInAndUser_Userid(request.getCartNoList(), userId);
         return new GetCartForOrderResponse(carts);
+    }
+
+    public void deleteByCartRefs(List<CartReferenceDTO> cartRefs) {
+        // 장바구니 번호 리스트를 DTO에서 추출
+        List<Long> cartNos = cartRefs.stream()
+                .map(CartReferenceDTO::getCartNo)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+
+        // 만약 리스트가 비어있으면 바로 종료
+        if(cartNos.isEmpty()) {
+            return;
+        }
+
+        List<Cart> carts = cartRepository.findByIdIn(cartNos)
+                .orElseThrow(CartNotFoundException::new);
+
+        cartRepository.deleteAll(carts);
     }
 }

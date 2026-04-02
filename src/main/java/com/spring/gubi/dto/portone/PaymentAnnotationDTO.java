@@ -5,6 +5,10 @@ import com.spring.gubi.domain.payments.PaymentStatus;
 import lombok.Getter;
 import lombok.ToString;
 
+/**
+ * 포트원 결제 조회 DTO
+ * 포트원에 결제 정보를 조회를 요청했을 때 받는 응답 데이터
+ */
 @Getter
 @ToString
 public class PaymentAnnotationDTO {

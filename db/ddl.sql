@@ -262,7 +262,9 @@ CREATE TABLE order_detail (
     fk_optionno BIGINT NOT NULL,       -- 옵션 번호 (FK)
 
     cnt INTEGER NOT NULL,              -- 수량
-    price INTEGER NOT NULL            -- 단가
+    price INTEGER NOT NULL,            -- 단가
+
+    origin_cartno BIGINT NOT NULL      -- 원본 장바구니 번호 (장바구니를 삭제해야 하므로 FK 아님)
 );
 
 ALTER TABLE order_detail

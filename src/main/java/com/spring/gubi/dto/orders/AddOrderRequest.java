@@ -70,6 +70,7 @@ public class AddOrderRequest {
                             .option(cart.getOption())
                             .cnt(cart.getCnt())
                             .price(price)
+                            .originCartNo(cart.getId())
                             .build();
                 })
                 .collect(Collectors.toList());

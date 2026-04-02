@@ -18,7 +18,7 @@ public class PaymentWebhookFacade {
         String accessToken = portOneService.getAccessToken();
 
         // imp_uid로 결제 정보 조회
-        PaymentAnnotationDTO payment = portOneService.getPayment(accessToken, request.getImp_uid());
+        PaymentAnnotationDTO payment = portOneService.getPayment(accessToken, request.getImpUid());
 
         // 결제 검증, 결제 결과를 바탕으로 결제와 주문 정보 수정(트랜잭션 처리)
         orderPaymentService.completePaymentAndOrder(payment);
