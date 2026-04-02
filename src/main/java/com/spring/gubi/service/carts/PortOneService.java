@@ -33,7 +33,8 @@ public class PortOneService {
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(getAccessTokenRequest)
                 .retrieve()
-                .toEntity(new ParameterizedTypeReference<PortOneApiResponse<AuthAnnotationDTO>>() {});
+                .toEntity(new ParameterizedTypeReference<>() {
+                });
 
         if (result.getBody() == null || result.getBody().getResponse() == null) {
             // TODO: 에러 예외 처리할 것
@@ -55,7 +56,8 @@ public class PortOneService {
                 .contentType(MediaType.APPLICATION_JSON)
                 .header("Authorization", "Bearer " + accessToken)
                 .retrieve()
-                .toEntity(new ParameterizedTypeReference<PortOneApiResponse<PaymentAnnotationDTO>>() {});
+                .toEntity(new ParameterizedTypeReference<>() {
+                });
 
         if (result.getBody() == null || result.getBody().getResponse() == null) {
             // TODO: 에러 예외 처리할 것

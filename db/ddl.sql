@@ -233,7 +233,7 @@ CREATE TABLE orders (
     delivery_price INTEGER NOT NULL,                           -- 배송비
     total_cnt INTEGER NOT NULL,                                -- 총 수량
     orderday TIMESTAMP DEFAULT CURRENT_TIMESTAMP,              -- 주문 일자
-    status VARCHAR(255),                                       -- 주문상태 (ENUM: 결제대기... 환불완료)
+    status VARCHAR(255),                                       -- 주문상태 (ENUM: 주문생성... 환불완료)
     delivery_date TIMESTAMP                                    -- 배송완료일자
 );
 

@@ -19,15 +19,16 @@ import com.spring.gubi.util.AES256;
 import com.spring.gubi.util.Pagination;
 import com.spring.gubi.util.PagingUtil;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class OrderService {
@@ -151,5 +152,32 @@ public class OrderService {
         }
 
         return cartRefs;
+    }
+
+    @Transactional
+    public void expireOrders() {
+        LocalDateTime threshold = LocalDateTime.now().minusMinutes(10); // 주문 만료 기한: 10분
+
+        // threshold 지난 주문 만료(EXPIRED) 처리
+        int count = orderRepository.bulkExpireOrders(
+                OrderStatus.EXPIRED,
+                OrderStatus.CREATED,
+                threshold
+        );
+
+        log.info("만료 처리된 주문 수: {}", count);
+    }
+
+    @Transactional
+    public void deleteExpiredOrders() {
+        LocalDateTime threshold = LocalDateTime.now().minusMonths(1); // 만료된 주문 삭제 기한: 한 달
+
+        // 만료된 주문 삭제
+        int count = orderRepository.bulkDeleteExpiredOrders(
+                OrderStatus.EXPIRED,
+                threshold
+        );
+
+        log.info("만료 후 한 달이 경과하여 삭제된 주문 수: {}", count);
     }
 }
